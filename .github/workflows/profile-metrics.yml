@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          token: ${{ secrets.METRICS_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate Custom AniList Terminal SVG
         run: |
@@ -88,11 +88,20 @@ jobs:
               }
             }
             completed: Page(page: 1, perPage: 5) {
-              mediaList(userName: $name, type: ANIME, status: COMPLETED, sort: [UPDATED_TIME_DESC]) {
+              mediaList(userName: $name, type: ANIME, status: COMPLETED, sort: [FINISHED_ON_DESC, UPDATED_TIME_DESC]) {
                 score(format: POINT_10_DECIMAL)
                 progress
+                updatedAt
+                completedAt {
+                  year
+                  month
+                  day
+                }
                 media {
-                  title { english romaji }
+                  title {
+                    english
+                    romaji
+                  }
                   episodes
                 }
               }
@@ -101,7 +110,10 @@ jobs:
               mediaList(userName: $name, type: ANIME, status: CURRENT, sort: [UPDATED_TIME_DESC]) {
                 progress
                 media {
-                  title { english romaji }
+                  title {
+                    english
+                    romaji
+                  }
                   episodes
                 }
               }
@@ -119,6 +131,26 @@ jobs:
           const cut = (s = "", max = 26) =>
             s.length > max ? `${s.slice(0, max - 1)}…` : s;
 
+          const fmtDate = (c, updatedAt) => {
+            const m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const nowY = new Date().getUTCFullYear();
+            if (c?.year && c?.month && c?.day) {
+              return c.year === nowY
+                ? `${m[c.month - 1]}${String(c.day).padStart(2, "0")}`
+                : `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
+            }
+            if (c?.year && c?.month) {
+              return `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
+            }
+            if (updatedAt) {
+              const d = new Date(updatedAt * 1000);
+              return d.getUTCFullYear() === nowY
+                ? `${m[d.getUTCMonth()]}${String(d.getUTCDate()).padStart(2, "0")}`
+                : `${m[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(-2)}`;
+            }
+            return "DONE";
+          };
+
           (async () => {
             const res = await fetch("https://graphql.anilist.co", {
               method: "POST",
@@ -131,18 +163,7 @@ jobs:
             });
 
             const text = await res.text();
-            if (!res.ok) throw new Error(`AniList HTTP ${res.status}: ${text}`);
-            const json = JSON.parse(text);
-            if (json.errors) throw new Error(JSON.stringify(json.errors));
-
-            const stats = json.data?.User?.statistics?.anime ?? {};
-            const totalAnime = Number(stats.count ?? 0);
-            const episodes = Number(stats.episodesWatched ?? 0);
-            const minutes = Number(stats.minutesWatched ?? 0);
-            const days = (minutes / 1440).toFixed(1);
-            const hours = Math.round(minutes / 60).toLocaleString("en-US");
-            const meanScore = Number(stats.meanScore ?? 0);
-            const meanDisplay = meanScore > 0 ? `${meanScore.toFixed(1)}%` : "N/A";
+            if (!res.ok) throw new Error(`AniList HTTP ${res.status}: ${text}`); const json = JSON.parse(text); if (json.errors) throw new Error(JSON.stringify(json.errors));  const stats = json.data?.User?.statistics?.anime ?? {}; const totalAnime = Number(stats.count ?? 0); const episodes = Number(stats.episodesWatched ?? 0); const minutes = Number(stats.minutesWatched ?? 0); const days = (minutes / 1440).toFixed(1); const hours = Math.round(minutes / 60).toLocaleString("en-US"); const meanScore = Number(stats.meanScore ?? 0); const meanDisplay = meanScore > 0 ? `${meanScore.toFixed(1)}%` : "N/A";
 
             const statusMap = {};
             for (const s of stats.statuses ?? []) {
@@ -179,15 +200,17 @@ jobs:
                       item.media?.title?.english ||
                       item.media?.title?.romaji ||
                       "Unknown";
-                    const eps = item.media?.episodes || item.progress || "?";
+                    const dateTxt = fmtDate(item.completedAt, item.updatedAt);
                     const sc = Number(item.score ?? 0);
-                    const scoreTxt = sc > 0 ? `★ ${sc.toFixed(1)}` : "DONE";
+                    const rightBadge =
+                      sc > 0
+                        ? `★ ${sc.toFixed(1)}` : `${item.media?.episodes || item.progress || "?"}ep`;
                     return `
                       <g transform="translate(28, ${y})">
                         <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
                         <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
-                        <text x="40" y="20" fill="#ffffff" font-size="11">${esc(cut(rawTitle, 27))}</text>
-                        <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">${esc(eps)}ep · <tspan fill="#22c55e">${esc(scoreTxt)}</tspan></text>
+                        <text x="40" y="20" fill="#ffffff" font-size="11">${esc(cut(rawTitle, 24))}</text>
+                        <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">${esc(dateTxt)} · <tspan fill="#22c55e">${esc(rightBadge)}</tspan></text>
                       </g>`;
                   })
                   .join("")
@@ -204,7 +227,7 @@ jobs:
                     const prog = Number(item.progress ?? 0);
                     const total = item.media?.episodes ? Number(item.media.episodes) : null;
                     const pct = total ? Math.min(prog / total, 1) : 0.45;
-                    const fillW = Math.max(8, Math.round(pct * 354));
+                    const fillW = Math.max(8, Math.round(pct * 374));
                     const progLabel = total ? `${prog}/${total}` : `EP ${prog}`;
                     return `
                       <g transform="translate(438, ${y})">
@@ -224,7 +247,7 @@ jobs:
                 const x = 438 + col * 192;
                 const y = 408 + row * 28;
                 return `
-                  <g transform="translate(${x}, ${y})">
+                  <g transform="translate(${x},${y})">
                     <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
                     <text x="10" y="15" fill="#d4d4d4" font-size="10"># ${esc(cut(g.genre, 15))}</text>
                     <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">${esc(g.count)}</text>
@@ -300,16 +323,13 @@ jobs:
 
             <line x1="28" y1="200" x2="812" y2="200" stroke="#1f1f1f"/>
 
-            <text x="28" y="226" fill="#a3a3a3" font-size="11">$ ls -t ./recently_completed | head -5</text>
-            ${completedRows}
+            <text x="28" y="226" fill="#a3a3a3" font-size="11">$ls -t ./recently_completed \vert{} head -5</text>${completedRows}
 
             <line x1="424" y1="214" x2="424" y2="454" stroke="#1f1f1f"/>
 
-            <text x="438" y="226" fill="#a3a3a3" font-size="11">$ ps --currently-watching</text>
-            ${watchingRows}
+            <text x="438" y="226" fill="#a3a3a3" font-size="11">$ps --currently-watching</text>${watchingRows}
 
-            <text x="438" y="396" fill="#a3a3a3" font-size="11">$ cat ./top_genres.conf</text>
-            ${genrePills}
+            <text x="438" y="396" fill="#a3a3a3" font-size="11">$cat ./top_genres.conf</text>${genrePills}
           </svg>`;
 
             fs.mkdirSync(path.dirname("assets/anilist-terminal.svg"), { recursive: true });
