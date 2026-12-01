@@ -1,4 +1,4 @@
-name: Update Profile Charts & AniList Stats
+name: Update Profile Charts & AniList Terminal
 
 on:
   schedule:
@@ -27,10 +27,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  github-and-anilist-charts:
+  profile-dashboard:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate 3D Calendar, Languages & Coding Habits Charts
+      - name: Generate 3D Calendar & Language Metrics
         uses: lowlighter/metrics@latest
         with:
           user: Shishir3k
@@ -47,17 +47,241 @@ jobs:
           plugin_habits_facts: yes
           plugin_habits_charts: yes
 
-      - name: Generate Live AniList Stats Card
-        uses: lowlighter/metrics@latest
+      - name: Checkout Latest Main
+        uses: actions/checkout@v4
         with:
-          user: Shishir3k
-          token: ${{ secrets.METRICS_TOKEN }}
-          filename: assets/metrics-anilist.svg
-          base: ""
-          config_display: large
-          plugin_anilist: yes
-          plugin_anilist_user: Shishir3k
-          plugin_anilist_medias: anime, manga
-          plugin_anilist_sections: favorites, watching, reading
-          plugin_anilist_limit: 4
-          plugin_anilist_shuffle: yes
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Custom AniList Terminal SVG
+        run: |
+          node << 'EOF'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const USERNAME = "Shishir3k";
+
+          const query = `
+          query ($name: String) {
+            User(name: $name) {
+              name
+              statistics {
+                anime {
+                  count
+                  meanScore
+                  minutesWatched
+                  episodesWatched
+                  statuses {
+                    status
+                    count
+                  }
+                  genres {
+                    genre
+                    count
+                  }
+                }
+              }
+            }
+            completed: Page(page: 1, perPage: 5) {
+              mediaList(userName: $name, type: ANIME, status: COMPLETED, sort: UPDATED_TIME_DESC) {
+                score(format: POINT_10_DECIMAL)
+                progress
+                media {
+                  title { english romaji }
+                  episodes
+                }
+              }
+            }
+            watching: Page(page: 1, perPage: 4) {
+              mediaList(userName: $name, type: ANIME, status: CURRENT, sort: UPDATED_TIME_DESC) {
+                progress
+                media {
+                  title { english romaji }
+                  episodes
+                }
+              }
+            }
+          }`;
+
+          const esc = (s = "") =>
+            String(s)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&apos;");
+
+          const cut = (s = "", max = 26) =>
+            s.length > max ? `${s.slice(0, max - 1)}…` : s;
+
+          (async () => {
+            const res = await fetch("https://graphql.anilist.co", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+              },
+              body: JSON.stringify({ query, variables: { name: USERNAME } }),
+            });
+
+            if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+            const json = await res.json();
+            if (json.errors) throw new Error(JSON.stringify(json.errors));
+
+            const stats = json.data?.User?.statistics?.anime ?? {};
+            const totalAnime = Number(stats.count ?? 0);
+            const episodes = Number(stats.episodesWatched ?? 0);
+            const minutes = Number(stats.minutesWatched ?? 0);
+            const days = (minutes / 1440).toFixed(1);
+            const hours = Math.round(minutes / 60).toLocaleString("en-US");
+            const meanScore = Number(stats.meanScore ?? 0);
+            const meanDisplay = meanScore > 0 ? `${meanScore.toFixed(1)}\%` : "N/A";  const statusMap = {}; for (const s of stats.statuses ?? []) { statusMap[s.status] = Number(s.count ?? 0); } const completedCnt = statusMap.COMPLETED ?? 0; const watchingCnt = (statusMap.CURRENT ?? 0) + (statusMap.REPEATING ?? 0); const planningCnt = statusMap.PLANNING ?? 0; const pausedCnt = statusMap.PAUSED ?? 0; const droppedCnt = statusMap.DROPPED ?? 0;  const sumStatus = Math.max( completedCnt + watchingCnt + planningCnt + pausedCnt + droppedCnt, 1 ); const barW = 784; const wComp = (completedCnt / sumStatus) * barW; const wWatch = (watchingCnt / sumStatus) * barW; const wPlan = (planningCnt / sumStatus) * barW; const wPause = (pausedCnt / sumStatus) * barW; const wDrop = Math.max(0, barW - wComp - wWatch - wPlan - wPause);  const completedList = json.data?.completed?.mediaList ?? []; const watchingList = json.data?.watching?.mediaList ?? []; const topGenres = [...(stats.genres ?? [])] .sort((a, b) => (b.count ?? 0) - (a.count ?? 0)) .slice(0, 4);  const completedRows = completedList.length ? completedList .map((item, idx) => { const y = 244 + idx * 40; const rawTitle = item.media?.title?.english \vert{}\vert{} item.media?.title?.romaji \vert{}\vert{} "Unknown"; const eps = item.media?.episodes \vert{}\vert{} item.progress \vert{}\vert{} "?"; const sc = Number(item.score ?? 0); const scoreTxt = sc > 0 ? `★ ${sc.toFixed(1)}` : "DONE";
+                    return `
+                      <g transform="translate(28, ${y})">
+                        <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+                        <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+                        <text x="40" y="20" fill="#ffffff" font-size="11">${esc(cut(rawTitle, 27))}</text>
+                        <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">${esc(eps)}ep · <tspan fill="#22c55e">${esc(scoreTxt)}</tspan></text>
+                      </g>`;
+                  })
+                  .join("")
+              : `<text x="28" y="264" fill="#737373" font-size="11">No completed entries found yet.</text>`;
+
+            const watchingRows = watchingList.length
+              ? watchingList
+                  .map((item, idx) => {
+                    const y = 244 + idx * 36;
+                    const rawTitle =
+                      item.media?.title?.english ||
+                      item.media?.title?.romaji ||
+                      "Unknown";
+                    const prog = Number(item.progress ?? 0);
+                    const total = item.media?.episodes ? Number(item.media.episodes) : null;
+                    const pct = total ? Math.min(prog / total, 1) : 0.45;
+                    const fillW = Math.max(8, Math.round(pct * 354));
+                    const progLabel = total ? `${prog}/${total}` : `EP ${prog}`;
+                    return `
+                      <g transform="translate(438, ${y})">
+                        <text x="0" y="12" fill="#e5e5e5" font-size="11">${esc(cut(rawTitle, 28))}</text>
+                        <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">${esc(progLabel)}</text>
+                        <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
+                        <rect x="0" y="19" width="${fillW}" height="4" rx="2" fill="#22c55e"/>
+                      </g>`;
+                  })
+                  .join("")
+              : `<text x="438" y="264" fill="#737373" font-size="11">Not currently watching anything.</text>`;
+
+            const genrePills = topGenres
+              .map((g, idx) => {
+                const col = idx % 2;
+                const row = Math.floor(idx / 2);
+                const x = 438 + col * 192;
+                const y = 408 + row * 28;
+                return `
+                  <g transform="translate(${x},${y})">
+                    <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
+                    <text x="10" y="15" fill="#d4d4d4" font-size="10"># ${esc(cut(g.genre, 15))}</text>
+                    <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">${esc(g.count)}</text>
+                  </g>`;
+              })
+              .join("");
+
+            const svg = `<svg width="840" height="476" viewBox="0 0 840 476" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <style>
+              text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+            </style>
+
+            <!-- Terminal Shell -->
+            <rect x="0.5" y="0.5" width="839" height="475" rx="8" fill="#0a0a0a" stroke="#262626"/>
+            <rect x="1" y="1" width="838" height="36" rx="7" fill="#111111"/>
+            <line x1="1" y1="37" x2="839" y2="37" stroke="#262626"/>
+
+            <!-- Header Bar -->
+            <circle cx="20" cy="19" r="4.5" fill="#22c55e"/>
+            <circle cx="36" cy="19" r="4.5" fill="#525252"/>
+            <circle cx="52" cy="19" r="4.5" fill="#262626"/>
+            <text x="72" y="23" fill="#a3a3a3" font-size="12">shishir3k@anilist:~$ ./ani-telemetry --full</text>
+            <text x="812" y="23" fill="#22c55e" font-size="11" text-anchor="end">[ LIVE :: ANILIST ]</text>
+
+            <!-- Row 1: 4 KPI Tiles -->
+            <g transform="translate(28, 54)">
+              <rect width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+              <text x="14" y="20" fill="#737373" font-size="10">TOTAL ANIME</text>
+              <text x="14" y="45" fill="#22c55e" font-size="22" font-weight="700">${esc(totalAnime)}</text>
+              <text x="14" y="60" fill="#737373" font-size="10">${esc(completedCnt)} completed</text>
+
+              <rect x="200" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+              <text x="214" y="20" fill="#737373" font-size="10">EPISODES WATCHED</text>
+              <text x="214" y="45" fill="#ffffff" font-size="22" font-weight="700">${esc(episodes.toLocaleString("en-US"))}</text>
+              <text x="214" y="60" fill="#737373" font-size="10">all-time count</text>
+
+              <rect x="400" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+              <text x="414" y="20" fill="#737373" font-size="10">TIME WATCHED</text>
+              <text x="414" y="45" fill="#22c55e" font-size="22" font-weight="700">${esc(days)}d</text>
+              <text x="414" y="60" fill="#737373" font-size="10">${esc(hours)} hours logged</text>
+
+              <rect x="600" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+              <text x="614" y="20" fill="#737373" font-size="10">MEAN SCORE</text>
+              <text x="614" y="45" fill="#ffffff" font-size="22" font-weight="700">${esc(meanDisplay)}</text>
+              <text x="614" y="60" fill="#737373" font-size="10">average rating</text>
+            </g>
+
+            <!-- Row 2: Status Distribution Bar -->
+            <text x="28" y="144" fill="#737373" font-size="10">LIST DISTRIBUTION</text>
+            <clipPath id="statusClip">
+              <rect x="28" y="152" width="${barW}" height="10" rx="3"/>
+            </clipPath>
+            <g clip-path="url(#statusClip)">
+              <rect x="28" y="152" width="${wComp}" height="10" fill="#22c55e"/>
+              <rect x="${28 + wComp}" y="152" width="${wWatch}" height="10" fill="#ffffff"/>
+              <rect x="${28 + wComp + wWatch}" y="152" width="${wPlan}" height="10" fill="#525252"/>
+              <rect x="${28 + wComp + wWatch + wPlan}" y="152" width="${wPause}" height="10" fill="#737373"/>
+              <rect x="${28 + wComp + wWatch + wPlan + wPause}" y="152" width="${wDrop}" height="10" fill="#262626"/>
+            </g>
+
+            <g transform="translate(28, 180)" font-size="11" fill="#a3a3a3">
+              <rect y="-8" width="8" height="8" rx="1" fill="#22c55e"/>
+              <text x="14" y="0">Completed: <tspan fill="#ffffff">${completedCnt}</tspan></text>
+
+              <rect x="155" y="-8" width="8" height="8" rx="1" fill="#ffffff"/>
+              <text x="169" y="0">Watching: <tspan fill="#ffffff">${watchingCnt}</tspan></text>
+
+              <rect x="305" y="-8" width="8" height="8" rx="1" fill="#525252"/>
+              <text x="319" y="0">Planning: <tspan fill="#ffffff">${planningCnt}</tspan></text>
+
+              <rect x="460" y="-8" width="8" height="8" rx="1" fill="#737373"/>
+              <text x="474" y="0">Paused: <tspan fill="#ffffff">${pausedCnt}</tspan></text>
+
+              <rect x="600" y="-8" width="8" height="8" rx="1" fill="#262626" stroke="#525252"/>
+              <text x="614" y="0">Dropped: <tspan fill="#ffffff">${droppedCnt}</tspan></text>
+            </g>
+
+            <line x1="28" y1="200" x2="812" y2="200" stroke="#1f1f1f"/>
+
+            <!-- Row 3: Left (Recently Completed) & Right (Watching + Top Genres) -->
+            <text x="28" y="226" fill="#a3a3a3" font-size="11">$ls -t ./recently_completed \vert{} head -5</text>${completedRows}
+
+            <line x1="424" y1="214" x2="424" y2="454" stroke="#1f1f1f"/>
+
+            <text x="438" y="226" fill="#a3a3a3" font-size="11">$ps --currently-watching</text>${watchingRows}
+
+            <text x="438" y="396" fill="#a3a3a3" font-size="11">$cat ./top_genres.conf</text>${genrePills}
+          </svg>`;
+
+            fs.mkdirSync(path.dirname("assets/anilist-terminal.svg"), { recursive: true });
+            fs.writeFileSync("assets/anilist-terminal.svg", svg, "utf8");
+            console.log("Generated assets/anilist-terminal.svg successfully.");
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Commit Custom AniList Terminal SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/anilist-terminal.svg
+          git diff --staged --quiet || git commit -m "chore: update AniList terminal dashboard"
+          git pull --rebase origin main
+          git push
