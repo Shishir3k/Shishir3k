@@ -25,7 +25,7 @@
 ![Views](https://komarev.com/ghpvc/?username=Shishir3k&color=22c55e&style=flat-square&label=VIEWS)
 ![Followers](https://img.shields.io/github/followers/Shishir3k?label=FOLLOWERS&style=flat-square&color=22c55e&labelColor=0a0a0a)
 ![Stars](https://img.shields.io/github/stars/Shishir3k?affiliations=OWNER&label=STARS&style=flat-square&color=ffffff&labelColor=0a0a0a)
-![Status](https://img.shields.io/badge/MODE-DARK_ONLY-22c55e?style=flat-square&labelColor=0a0a0a)
+![Mode](https://img.shields.io/badge/MODE-DARK_ONLY-22c55e?style=flat-square&labelColor=0a0a0a)
 
 </div>
 
@@ -50,7 +50,6 @@ MOTTO        : Code it. Break it. Understand why. Ship it clean.
 ### `shishir3k@github:~$ ./snake --contributions`
 
 <div align="center">
-  <!-- Auto-generated daily by GitHub Actions (output branch) -->
   <img src="https://raw.githubusercontent.com/Shishir3k/Shishir3k/output/github-contribution-grid-snake-dark.svg" alt="Contribution Snake" width="100%" />
 </div>
 
@@ -60,24 +59,23 @@ MOTTO        : Code it. Break it. Understand why. Ship it clean.
 
 <div align="center">
 
-<!-- Live Streak Counter -->
 <img src="https://streak-stats.demolab.com?user=Shishir3k&background=0a0a0a&border=262626&stroke=262626&ring=22c55e&fire=22c55e&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=22c55e&sideLabels=a3a3a3&dates=737373&border_radius=4" alt="GitHub Streak" />
 
 <br/><br/>
 
-<!-- Auto-generated 3D Isometric Commit Graph + Languages + Coding Hours -->
-<img src="./assets/metrics-dev.svg" alt="GitHub Charts & Isometric Calendar" width="88%" />
+<img src="./assets/metrics-dev.svg" alt="GitHub 3D Calendar & Language Charts" width="90%" />
 
 </div>
 
 ---
 
-### `shishir3k@github:~$ ./anilist --sync --stats`
+### `shishir3k@github:~$ ./mal-stats --user Shishir3k`
 
 <div align="center">
 
-<!-- Auto-generated Live AniList Stats, Watching List & Favorites -->
-<img src="./assets/metrics-anilist.svg" alt="Live AniList Stats" width="88%" />
+<a href="https://myanimelist.net/animelist/Shishir3k">
+  <img src="./assets/mal-stats.svg" alt="Live MyAnimeList Terminal Stats" width="90%" />
+</a>
 
 </div>
 
@@ -93,17 +91,6 @@ MOTTO        : Code it. Break it. Understand why. Ship it clean.
 ```
 
 </details>
-
----
-
-### `shishir3k@github:~$ ls -la ./featured-builds/`
-
-| Repo / Project | Stack | Description | Status |
-| :--- | :--- | :--- | :---: |
-| **[`./project-01`](https://github.com/Shishir3k)** | `Next.js` `Tailwind` `HLS` | Dark-themed media & streaming web platform with custom players | `ACTIVE` |
-| **[`./project-02`](https://github.com/Shishir3k)** | `Kotlin` `React Native` | Mobile apps & ADB automation tooling | `SHIPPING` |
-| **[`./project-03`](https://github.com/Shishir3k)** | `Node.js` `Python` `APIs` | Bots, metadata mappers & automated scrapers | `ACTIVE` |
-| **[`./project-04`](https://github.com/Shishir3k)** | `Bash` `Zsh` `Linux` | Terminal dotfiles, scripts & system utilities | `TINKERING` |
 
 ---
 
@@ -171,10 +158,10 @@ Linux & Scripting  ████████████████░░░░ 
 
 <div align="center">
 
-[![Email](https://img.shields.io/badge/MAIL-shishir.code3k@proton.me-0a0a0a?style=for-the-badge&labelColor=22c55e&logo=protonmail&logoColor=0a0a0a)](mailto:shishir.code3k@proton.me)
 [![GitHub](https://img.shields.io/badge/GITHUB-Shishir3k-0a0a0a?style=for-the-badge&labelColor=ffffff&logo=github&logoColor=0a0a0a)](https://github.com/Shishir3k)
-[![AniList](https://img.shields.io/badge/ANILIST-YOUR__HANDLE-0a0a0a?style=for-the-badge&labelColor=22c55e&logo=anilist&logoColor=0a0a0a)](https://anilist.co/user/YOUR_ANILIST_USERNAME)
-[![Portfolio](https://img.shields.io/badge/WEB-PORTFOLIO-0a0a0a?style=for-the-badge&labelColor=ffffff&logo=vercel&logoColor=0a0a0a)](https://your-portfolio-link.com)
+[![MyAnimeList](https://img.shields.io/badge/MAL-Shishir3k-0a0a0a?style=for-the-badge&labelColor=22c55e&logo=myanimelist&logoColor=0a0a0a)](https://myanimelist.net/animelist/Shishir3k)
+[![AniList](https://img.shields.io/badge/ANILIST-Shishir3k-0a0a0a?style=for-the-badge&labelColor=ffffff&logo=anilist&logoColor=0a0a0a)](https://anilist.co/user/Shishir3k)
+[![ProtonMail](https://img.shields.io/badge/MAIL-shishir.code3k@proton.me-0a0a0a?style=for-the-badge&labelColor=22c55e&logo=protonmail&logoColor=0a0a0a)](mailto:shishir.code3k@proton.me)
 
 ```text
 shishir3k@github:~$ echo "Star a repo, open an issue, or drop an anime rec."
