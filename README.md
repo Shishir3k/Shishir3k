@@ -69,12 +69,12 @@ MOTTO        : Code it. Break it. Understand why. Ship it clean.
 
 ---
 
-### `shishir3k@github:~$ ./mal-stats --user Shishir3k`
+### `shishir3k@github:~$ ./anilist --user Shishir3k`
 
 <div align="center">
 
-<a href="https://myanimelist.net/animelist/Shishir3k">
-  <img src="./assets/mal-stats.svg" alt="Live MyAnimeList Terminal Stats" width="90%" />
+<a href="https://anilist.co/user/Shishir3k">
+  <img src="./assets/metrics-anilist.svg" alt="Live AniList Stats" width="90%" />
 </a>
 
 </div>
