@@ -1,0 +1,153 @@
+<svg width="840" height="476" viewBox="0 0 840 476" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="839" height="475" rx="8" fill="#0a0a0a" stroke="#262626"/>
+  <rect x="1" y="1" width="838" height="36" rx="7" fill="#111111"/>
+  <line x1="1" y1="37" x2="839" y2="37" stroke="#262626"/>
+
+  <circle cx="20" cy="19" r="4.5" fill="#22c55e"/>
+  <circle cx="36" cy="19" r="4.5" fill="#525252"/>
+  <circle cx="52" cy="19" r="4.5" fill="#262626"/>
+  <text x="72" y="23" fill="#a3a3a3" font-size="12">shishir3k@anilist:~$ ./ani-telemetry --full</text>
+  <text x="812" y="23" fill="#22c55e" font-size="11" text-anchor="end">[ LIVE :: ANILIST ]</text>
+
+  <g transform="translate(28, 54)">
+    <rect width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+    <text x="14" y="20" fill="#737373" font-size="10">TOTAL ANIME</text>
+    <text x="14" y="45" fill="#22c55e" font-size="22" font-weight="700">113</text>
+    <text x="14" y="60" fill="#737373" font-size="10">104 completed</text>
+
+    <rect x="200" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+    <text x="214" y="20" fill="#737373" font-size="10">EPISODES WATCHED</text>
+    <text x="214" y="45" fill="#ffffff" font-size="22" font-weight="700">2,445</text>
+    <text x="214" y="60" fill="#737373" font-size="10">all-time count</text>
+
+    <rect x="400" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+    <text x="414" y="20" fill="#737373" font-size="10">TIME WATCHED</text>
+    <text x="414" y="45" fill="#22c55e" font-size="22" font-weight="700">41.1d</text>
+    <text x="414" y="60" fill="#737373" font-size="10">988 hours logged</text>
+
+    <rect x="600" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
+    <text x="614" y="20" fill="#737373" font-size="10">MEAN SCORE</text>
+    <text x="614" y="45" fill="#ffffff" font-size="22" font-weight="700">75.2%</text>
+    <text x="614" y="60" fill="#737373" font-size="10">average rating</text>
+  </g>
+
+  <text x="28" y="144" fill="#737373" font-size="10">LIST DISTRIBUTION</text>
+  <clipPath id="statusClip">
+    <rect x="28" y="152" width="784" height="10" rx="3"/>
+  </clipPath>
+  <g clip-path="url(#statusClip)">
+    <rect x="28" y="152" width="642.0157480314961" height="10" fill="#22c55e"/>
+    <rect x="670.0157480314961" y="152" width="37.039370078740156" height="10" fill="#ffffff"/>
+    <rect x="707.0551181102362" y="152" width="86.4251968503937" height="10" fill="#525252"/>
+    <rect x="793.4803149606299" y="152" width="18.519685039370078" height="10" fill="#737373"/>
+    <rect x="812" y="152" width="1.0658141036401503e-14" height="10" fill="#262626"/>
+  </g>
+
+  <g transform="translate(28, 180)" font-size="11" fill="#a3a3a3">
+    <rect y="-8" width="8" height="8" rx="1" fill="#22c55e"/>
+    <text x="14" y="0">Completed: <tspan fill="#ffffff">104</tspan></text>
+
+    <rect x="155" y="-8" width="8" height="8" rx="1" fill="#ffffff"/>
+    <text x="169" y="0">Watching: <tspan fill="#ffffff">6</tspan></text>
+
+    <rect x="305" y="-8" width="8" height="8" rx="1" fill="#525252"/>
+    <text x="319" y="0">Planning: <tspan fill="#ffffff">14</tspan></text>
+
+    <rect x="460" y="-8" width="8" height="8" rx="1" fill="#737373"/>
+    <text x="474" y="0">Paused: <tspan fill="#ffffff">3</tspan></text>
+
+    <rect x="600" y="-8" width="8" height="8" rx="1" fill="#262626" stroke="#525252"/>
+    <text x="614" y="0">Dropped: <tspan fill="#ffffff">0</tspan></text>
+  </g>
+
+  <line x1="28" y1="200" x2="812" y2="200" stroke="#1f1f1f"/>
+
+  <text x="28" y="226" fill="#a3a3a3" font-size="11">$ ls -t ./recently_completed | head -5</text>
+  
+            <g transform="translate(28, 244)">
+              <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+              <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+              <text x="40" y="20" fill="#ffffff" font-size="11">Aoashi</text>
+              <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">24ep · <tspan fill="#22c55e">★ 7.0</tspan></text>
+            </g>
+            <g transform="translate(28, 284)">
+              <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+              <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+              <text x="40" y="20" fill="#ffffff" font-size="11">Blue Box</text>
+              <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">25ep · <tspan fill="#22c55e">★ 8.0</tspan></text>
+            </g>
+            <g transform="translate(28, 324)">
+              <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+              <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+              <text x="40" y="20" fill="#ffffff" font-size="11">BLUE LOCK</text>
+              <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">24ep · <tspan fill="#22c55e">★ 7.0</tspan></text>
+            </g>
+            <g transform="translate(28, 364)">
+              <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+              <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+              <text x="40" y="20" fill="#ffffff" font-size="11">BLUE LOCK Season 2</text>
+              <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">14ep · <tspan fill="#22c55e">★ 8.0</tspan></text>
+            </g>
+            <g transform="translate(28, 404)">
+              <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
+              <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
+              <text x="40" y="20" fill="#ffffff" font-size="11">Buddy Daddies</text>
+              <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">12ep · <tspan fill="#22c55e">★ 8.0</tspan></text>
+            </g>
+
+  <line x1="424" y1="214" x2="424" y2="454" stroke="#1f1f1f"/>
+
+  <text x="438" y="226" fill="#a3a3a3" font-size="11">$ ps --currently-watching</text>
+  
+            <g transform="translate(438, 244)">
+              <text x="0" y="12" fill="#e5e5e5" font-size="11">Gachiakuta</text>
+              <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">6/24</text>
+              <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
+              <rect x="0" y="19" width="89" height="4" rx="2" fill="#22c55e"/>
+            </g>
+            <g transform="translate(438, 280)">
+              <text x="0" y="12" fill="#e5e5e5" font-size="11">The Apothecary Diaries</text>
+              <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">6/24</text>
+              <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
+              <rect x="0" y="19" width="89" height="4" rx="2" fill="#22c55e"/>
+            </g>
+            <g transform="translate(438, 316)">
+              <text x="0" y="12" fill="#e5e5e5" font-size="11">ONE PIECE</text>
+              <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">EP 385</text>
+              <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
+              <rect x="0" y="19" width="159" height="4" rx="2" fill="#22c55e"/>
+            </g>
+            <g transform="translate(438, 352)">
+              <text x="0" y="12" fill="#e5e5e5" font-size="11">Record of Ragnarok</text>
+              <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">3/12</text>
+              <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
+              <rect x="0" y="19" width="89" height="4" rx="2" fill="#22c55e"/>
+            </g>
+
+  <text x="438" y="396" fill="#a3a3a3" font-size="11">$ cat ./top_genres.conf</text>
+  
+        <g transform="translate(438, 408)">
+          <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
+          <text x="10" y="15" fill="#d4d4d4" font-size="10"># Action</text>
+          <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">66</text>
+        </g>
+        <g transform="translate(630, 408)">
+          <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
+          <text x="10" y="15" fill="#d4d4d4" font-size="10"># Drama</text>
+          <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">64</text>
+        </g>
+        <g transform="translate(438, 436)">
+          <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
+          <text x="10" y="15" fill="#d4d4d4" font-size="10"># Comedy</text>
+          <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">51</text>
+        </g>
+        <g transform="translate(630, 436)">
+          <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
+          <text x="10" y="15" fill="#d4d4d4" font-size="10"># Romance</text>
+          <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">41</text>
+        </g>
+</svg>
