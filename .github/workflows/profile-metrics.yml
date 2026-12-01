@@ -1,4 +1,4 @@
-name: Update Profile Charts & AniList Terminal
+name: Update Futuristic Monochrome Profile
 
 on:
   schedule:
@@ -12,12 +12,12 @@ jobs:
   contribution-snake:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate Terminal-Green Contribution Snake
+      - name: Generate Monochrome White Contribution Snake
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: Shishir3k
           outputs: |
-            dist/github-contribution-grid-snake-dark.svg?color_snake=22c55e&color_dots=#161b22,#0e4429,#006d32,#26a641,#22c55e
+            dist/github-contribution-grid-snake-dark.svg?color_snake=ffffff&color_dots=#141417,#27272a,#52525b,#a1a1aa,#ffffff
 
       - name: Push Snake to Output Branch
         uses: crazy-max/ghaction-github-pages@v4
@@ -47,7 +47,7 @@ jobs:
           plugin_habits_facts: yes
           plugin_habits_charts: yes
 
-  anilist-terminal:
+  futuristic-hud-assets:
     runs-on: ubuntu-latest
     needs: github-charts
     if: always()
@@ -58,7 +58,7 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate Custom AniList Terminal SVG
+      - name: Generate Monochrome Hero Banner & AniList HUD SVGs
         run: |
           node << 'EOF'
           const fs = require("node:fs");
@@ -66,6 +66,93 @@ jobs:
 
           const USERNAME = "Shishir3k";
 
+          const esc = (s = "") =>
+            String(s)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&apos;");
+
+          const cut = (s = "", max = 26) =>
+            s.length > max ? `${s.slice(0, max - 1)}…` : s;
+
+          const fmtDate = (c, updatedAt) => {
+            const m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const nowY = new Date().getUTCFullYear();
+            if (c?.year && c?.month && c?.day) {
+              return c.year === nowY
+                ? `${m[c.month - 1]} ${String(c.day).padStart(2, "0")}`
+                : `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
+            }
+            if (c?.year && c?.month) {
+              return `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
+            }
+            if (updatedAt) {
+              const d = new Date(updatedAt * 1000);
+              return d.getUTCFullYear() === nowY
+                ? `${m[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, "0")}`
+                : `${m[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(-2)}`;
+            }
+            return "DONE";
+          };
+
+          // 1. Generate Futuristic Monochrome Hero Banner
+          const heroSvg = `<svg width="900" height="236" viewBox="0 0 900 236" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="spot" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#1c1c21"/>
+                <stop offset="100%" stop-color="#050505"/>
+              </radialGradient>
+              <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="lineFade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <style>
+              .sans { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+              .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+            </style>
+
+            <!-- Base & Subtle Grid -->
+            <rect x="0.5" y="0.5" width="899" height="235" rx="6" fill="url(#spot)" stroke="#27272a"/>
+            <rect x="1" y="1" width="898" height="234" rx="6" fill="url(#grid)"/>
+
+            <!-- Futuristic Corner Reticles -->
+            <path d="M 14 30 L 14 14 L 30 14" stroke="#ffffff" stroke-width="1.5"/>
+            <path d="M 886 30 L 886 14 L 870 14" stroke="#ffffff" stroke-width="1.5"/>
+            <path d="M 14 206 L 14 222 L 30 222" stroke="#ffffff" stroke-width="1.5"/>
+            <path d="M 886 206 L 886 222 L 870 222" stroke="#ffffff" stroke-width="1.5"/>
+
+            <!-- Top Metadata Bar -->
+            <text x="36" y="34" fill="#71717a" font-size="10" letter-spacing="2.5" class="mono">PROFILE // 01</text>
+            <text x="864" y="34" fill="#a1a1aa" font-size="10" letter-spacing="2.5" text-anchor="end" class="mono">MONOCHROME EDITION</text>
+
+            <!-- Centerpiece Identity -->
+            <text x="450" y="76" fill="#a1a1aa" font-size="12" letter-spacing="8" text-anchor="middle" class="sans">シ シ ー ル</text>
+            <text x="450" y="132" fill="#ffffff" font-size="54" font-weight="800" letter-spacing="14" text-anchor="middle" class="sans">SHISHIR3K</text>
+
+            <!-- Accent Divider & Diamond -->
+            <rect x="210" y="150" width="480" height="1" fill="url(#lineFade)"/>
+            <polygon points="450,145 455,150.5 450,156 445,150.5" fill="#ffffff"/>
+
+            <!-- Subtitle -->
+            <text x="450" y="180" fill="#d4d4d8" font-size="11" letter-spacing="3.5" text-anchor="middle" class="mono">SOFTWARE BUILDER  •  ANIME ENTHUSIAST  •  MINIMALIST</text>
+
+            <!-- Bottom Metadata Bar -->
+            <text x="36" y="210" fill="#52525b" font-size="9.5" letter-spacing="2" class="mono">WEB • MOBILE • AUTOMATION</text>
+            <text x="864" y="210" fill="#52525b" font-size="9.5" letter-spacing="2" text-anchor="end" class="mono">BUILD // BREAK // REFINE</text>
+          </svg>`;
+
+          fs.mkdirSync("assets", { recursive: true });
+          fs.writeFileSync("assets/hero-banner.svg", heroSvg, "utf8");
+
+          // 2. Fetch Live AniList Stats & Generate Futuristic B&W HUD
           const query = `
           query ($name: String) {
             User(name: $name) {
@@ -120,50 +207,30 @@ jobs:
             }
           }`;
 
-          const esc = (s = "") =>
-            String(s)
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;")
-              .replace(/"/g, "&quot;")
-              .replace(/'/g, "&apos;");
-
-          const cut = (s = "", max = 26) =>
-            s.length > max ? `${s.slice(0, max - 1)}…` : s;
-
-          const fmtDate = (c, updatedAt) => {
-            const m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const nowY = new Date().getUTCFullYear();
-            if (c?.year && c?.month && c?.day) {
-              return c.year === nowY
-                ? `${m[c.month - 1]}${String(c.day).padStart(2, "0")}`
-                : `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
-            }
-            if (c?.year && c?.month) {
-              return `${m[c.month - 1]} '${String(c.year).slice(-2)}`;
-            }
-            if (updatedAt) {
-              const d = new Date(updatedAt * 1000);
-              return d.getUTCFullYear() === nowY
-                ? `${m[d.getUTCMonth()]}${String(d.getUTCDate()).padStart(2, "0")}`
-                : `${m[d.getUTCMonth()]} '${String(d.getUTCFullYear()).slice(-2)}`;
-            }
-            return "DONE";
-          };
-
           (async () => {
             const res = await fetch("https://graphql.anilist.co", {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
-                "User-Agent": "Shishir3k-GitHub-Profile/1.0",
+                "User-Agent": "Shishir3k-GitHub-Profile/2.0",
               },
               body: JSON.stringify({ query, variables: { name: USERNAME } }),
             });
 
             const text = await res.text();
-            if (!res.ok) throw new Error(`AniList HTTP ${res.status}: ${text}`); const json = JSON.parse(text); if (json.errors) throw new Error(JSON.stringify(json.errors));  const stats = json.data?.User?.statistics?.anime ?? {}; const totalAnime = Number(stats.count ?? 0); const episodes = Number(stats.episodesWatched ?? 0); const minutes = Number(stats.minutesWatched ?? 0); const days = (minutes / 1440).toFixed(1); const hours = Math.round(minutes / 60).toLocaleString("en-US"); const meanScore = Number(stats.meanScore ?? 0); const meanDisplay = meanScore > 0 ? `${meanScore.toFixed(1)}%` : "N/A";
+            if (!res.ok) throw new Error(`AniList HTTP ${res.status}: ${text}`);
+            const json = JSON.parse(text);
+            if (json.errors) throw new Error(JSON.stringify(json.errors));
+
+            const stats = json.data?.User?.statistics?.anime ?? {};
+            const totalAnime = Number(stats.count ?? 0);
+            const episodes = Number(stats.episodesWatched ?? 0);
+            const minutes = Number(stats.minutesWatched ?? 0);
+            const days = (minutes / 1440).toFixed(1);
+            const hours = Math.round(minutes / 60).toLocaleString("en-US");
+            const meanScore = Number(stats.meanScore ?? 0);
+            const meanDisplay = meanScore > 0 ? `${meanScore.toFixed(1)}%` : "N/A";
 
             const statusMap = {};
             for (const s of stats.statuses ?? []) {
@@ -179,7 +246,7 @@ jobs:
               completedCnt + watchingCnt + planningCnt + pausedCnt + droppedCnt,
               1
             );
-            const barW = 784;
+            const barW = 804;
             const wComp = (completedCnt / sumStatus) * barW;
             const wWatch = (watchingCnt / sumStatus) * barW;
             const wPlan = (planningCnt / sumStatus) * barW;
@@ -195,7 +262,7 @@ jobs:
             const completedRows = completedList.length
               ? completedList
                   .map((item, idx) => {
-                    const y = 244 + idx * 40;
+                    const y = 252 + idx * 42;
                     const rawTitle =
                       item.media?.title?.english ||
                       item.media?.title?.romaji ||
@@ -204,22 +271,23 @@ jobs:
                     const sc = Number(item.score ?? 0);
                     const rightBadge =
                       sc > 0
-                        ? `★ ${sc.toFixed(1)}` : `${item.media?.episodes || item.progress || "?"}ep`;
+                        ? `★ ${sc.toFixed(1)}`
+                        : `${item.media?.episodes || item.progress || "?"}EP`;
                     return `
                       <g transform="translate(28, ${y})">
-                        <rect width="382" height="32" rx="4" fill="#111111" stroke="#1f1f1f"/>
-                        <text x="12" y="20" fill="#22c55e" font-size="11" font-weight="700">[✓]</text>
-                        <text x="40" y="20" fill="#ffffff" font-size="11">${esc(cut(rawTitle, 24))}</text>
-                        <text x="370" y="20" fill="#a3a3a3" font-size="10" text-anchor="end">${esc(dateTxt)} · <tspan fill="#22c55e">${esc(rightBadge)}</tspan></text>
+                        <rect width="392" height="34" rx="4" fill="#0d0d0f" stroke="#222226"/>
+                        <rect x="0" y="7" width="2" height="20" rx="1" fill="#ffffff"/>
+                        <text x="14" y="21" fill="#ffffff" font-size="11.5" font-weight="600" class="sans">${esc(cut(rawTitle, 26))}</text>
+                        <text x="378" y="21" fill="#71717a" font-size="10" text-anchor="end" class="mono">${esc(dateTxt)}  ·  <tspan fill="#ffffff" font-weight="600">${esc(rightBadge)}</tspan></text>
                       </g>`;
                   })
                   .join("")
-              : `<text x="28" y="264" fill="#737373" font-size="11">No completed entries found yet.</text>`;
+              : `<text x="28" y="274" fill="#71717a" font-size="11" class="mono">NO COMPLETED ENTRIES LOGGED</text>`;
 
             const watchingRows = watchingList.length
               ? watchingList
                   .map((item, idx) => {
-                    const y = 244 + idx * 36;
+                    const y = 252 + idx * 37;
                     const rawTitle =
                       item.media?.title?.english ||
                       item.media?.title?.romaji ||
@@ -227,125 +295,141 @@ jobs:
                     const prog = Number(item.progress ?? 0);
                     const total = item.media?.episodes ? Number(item.media.episodes) : null;
                     const pct = total ? Math.min(prog / total, 1) : 0.45;
-                    const fillW = Math.max(8, Math.round(pct * 374));
-                    const progLabel = total ? `${prog}/${total}` : `EP ${prog}`;
+                    const fillW = Math.max(8, Math.round(pct * 384));
+                    const progLabel = total ? `${prog} / ${total}` : `EP ${prog}`;
                     return `
-                      <g transform="translate(438, ${y})">
-                        <text x="0" y="12" fill="#e5e5e5" font-size="11">${esc(cut(rawTitle, 28))}</text>
-                        <text x="374" y="12" fill="#22c55e" font-size="10" text-anchor="end">${esc(progLabel)}</text>
-                        <rect x="0" y="19" width="374" height="4" rx="2" fill="#1f1f1f"/>
-                        <rect x="0" y="19" width="${fillW}" height="4" rx="2" fill="#22c55e"/>
+                      <g transform="translate(448, ${y})">
+                        <text x="0" y="12" fill="#f4f4f5" font-size="11.5" font-weight="500" class="sans">${esc(cut(rawTitle, 30))}</text>
+                        <text x="384" y="12" fill="#a1a1aa" font-size="10" text-anchor="end" class="mono">${esc(progLabel)}</text>
+                        <rect x="0" y="20" width="384" height="3.5" rx="1.75" fill="#1f1f23"/>
+                        <rect x="0" y="20" width="${fillW}" height="3.5" rx="1.75" fill="#ffffff"/>
                       </g>`;
                   })
                   .join("")
-              : `<text x="438" y="264" fill="#737373" font-size="11">Not currently watching anything.</text>`;
+              : `<text x="448" y="274" fill="#71717a" font-size="11" class="mono">NO ACTIVE STREAMS</text>`;
 
             const genrePills = topGenres
               .map((g, idx) => {
                 const col = idx % 2;
                 const row = Math.floor(idx / 2);
-                const x = 438 + col * 192;
-                const y = 408 + row * 28;
+                const x = 448 + col * 197;
+                const y = 414 + row * 28;
                 return `
-                  <g transform="translate(${x},${y})">
-                    <rect width="182" height="22" rx="3" fill="#111111" stroke="#262626"/>
-                    <text x="10" y="15" fill="#d4d4d4" font-size="10"># ${esc(cut(g.genre, 15))}</text>
-                    <text x="172" y="15" fill="#22c55e" font-size="10" text-anchor="end">${esc(g.count)}</text>
+                  <g transform="translate(${x}, ${y})">
+                    <rect width="187" height="22" rx="3" fill="#0d0d0f" stroke="#27272a"/>
+                    <text x="10" y="14.5" fill="#d4d4d8" font-size="10" letter-spacing="0.5" class="mono">${esc(cut(g.genre.toUpperCase(), 15))}</text>
+                    <text x="177" y="14.5" fill="#ffffff" font-size="10" font-weight="700" text-anchor="end" class="mono">${esc(g.count)}</text>
                   </g>`;
               })
               .join("");
 
-            const svg = `<svg width="840" height="476" viewBox="0 0 840 476" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <style>
-              text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
-            </style>
+            const hudSvg = `<svg width="860" height="492" viewBox="0 0 860 492" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <style>
+                .sans { font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+                .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+              </style>
 
-            <rect x="0.5" y="0.5" width="839" height="475" rx="8" fill="#0a0a0a" stroke="#262626"/>
-            <rect x="1" y="1" width="838" height="36" rx="7" fill="#111111"/>
-            <line x1="1" y1="37" x2="839" y2="37" stroke="#262626"/>
+              <!-- Outer Frame -->
+              <rect x="0.5" y="0.5" width="859" height="491" rx="8" fill="#050505" stroke="#27272a"/>
+              <rect x="1" y="1" width="858" height="42" rx="7" fill="#0c0c0e"/>
+              <line x1="1" y1="43" x2="859" y2="43" stroke="#222226"/>
 
-            <circle cx="20" cy="19" r="4.5" fill="#22c55e"/>
-            <circle cx="36" cy="19" r="4.5" fill="#525252"/>
-            <circle cx="52" cy="19" r="4.5" fill="#262626"/>
-            <text x="72" y="23" fill="#a3a3a3" font-size="12">shishir3k@anilist:~$ ./ani-telemetry --full</text>
-            <text x="812" y="23" fill="#22c55e" font-size="11" text-anchor="end">[ LIVE :: ANILIST ]</text>
+              <!-- Futuristic Corner Reticles -->
+              <path d="M 10 22 L 10 10 L 22 10" stroke="#ffffff" stroke-width="1.5"/>
+              <path d="M 850 22 L 850 10 L 838 10" stroke="#ffffff" stroke-width="1.5"/>
+              <path d="M 10 470 L 10 482 L 22 482" stroke="#ffffff" stroke-width="1.5"/>
+              <path d="M 850 470 L 850 482 L 838 482" stroke="#ffffff" stroke-width="1.5"/>
 
-            <g transform="translate(28, 54)">
-              <rect width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
-              <text x="14" y="20" fill="#737373" font-size="10">TOTAL ANIME</text>
-              <text x="14" y="45" fill="#22c55e" font-size="22" font-weight="700">${esc(totalAnime)}</text>
-              <text x="14" y="60" fill="#737373" font-size="10">${esc(completedCnt)} completed</text>
+              <!-- HUD Header -->
+              <polygon points="34,17 39,22 34,27 29,22" fill="#ffffff"/>
+              <text x="50" y="26" fill="#ffffff" font-size="12" font-weight="700" letter-spacing="2.5" class="mono">ANILIST // TELEMETRY</text>
+              <text x="832" y="26" fill="#a1a1aa" font-size="10.5" letter-spacing="2" text-anchor="end" class="mono">USER: SHISHIR3K  ◈  <tspan fill="#ffffff">SYNCED</tspan></text>
 
-              <rect x="200" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
-              <text x="214" y="20" fill="#737373" font-size="10">EPISODES WATCHED</text>
-              <text x="214" y="45" fill="#ffffff" font-size="22" font-weight="700">${esc(episodes.toLocaleString("en-US"))}</text>
-              <text x="214" y="60" fill="#737373" font-size="10">all-time count</text>
+              <!-- KPI Row -->
+              <g transform="translate(28, 60)">
+                <rect width="190" height="72" rx="5" fill="#0d0d0f" stroke="#222226"/>
+                <rect x="14" y="0" width="32" height="2" fill="#ffffff"/>
+                <text x="14" y="22" fill="#71717a" font-size="9.5" letter-spacing="1.5" class="mono">TOTAL ANIME</text>
+                <text x="14" y="48" fill="#ffffff" font-size="24" font-weight="700" class="sans">${esc(totalAnime)}</text>
+                <text x="14" y="63" fill="#a1a1aa" font-size="10" class="mono">${esc(completedCnt)} completed</text>
 
-              <rect x="400" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
-              <text x="414" y="20" fill="#737373" font-size="10">TIME WATCHED</text>
-              <text x="414" y="45" fill="#22c55e" font-size="22" font-weight="700">${esc(days)}d</text>
-              <text x="414" y="60" fill="#737373" font-size="10">${esc(hours)} hours logged</text>
+                <rect x="205" width="190" height="72" rx="5" fill="#0d0d0f" stroke="#222226"/>
+                <rect x="219" y="0" width="32" height="2" fill="#a1a1aa"/>
+                <text x="219" y="22" fill="#71717a" font-size="9.5" letter-spacing="1.5" class="mono">EPISODES</text>
+                <text x="219" y="48" fill="#ffffff" font-size="24" font-weight="700" class="sans">${esc(episodes.toLocaleString("en-US"))}</text>
+                <text x="219" y="63" fill="#a1a1aa" font-size="10" class="mono">total watched</text>
 
-              <rect x="600" width="184" height="68" rx="5" fill="#111111" stroke="#262626"/>
-              <text x="614" y="20" fill="#737373" font-size="10">MEAN SCORE</text>
-              <text x="614" y="45" fill="#ffffff" font-size="22" font-weight="700">${esc(meanDisplay)}</text>
-              <text x="614" y="60" fill="#737373" font-size="10">average rating</text>
-            </g>
+                <rect x="410" width="190" height="72" rx="5" fill="#0d0d0f" stroke="#222226"/>
+                <rect x="424" y="0" width="32" height="2" fill="#ffffff"/>
+                <text x="424" y="22" fill="#71717a" font-size="9.5" letter-spacing="1.5" class="mono">TIME LOGGED</text>
+                <text x="424" y="48" fill="#ffffff" font-size="24" font-weight="700" class="sans">${esc(days)}d</text>
+                <text x="424" y="63" fill="#a1a1aa" font-size="10" class="mono">${esc(hours)} hours</text>
 
-            <text x="28" y="144" fill="#737373" font-size="10">LIST DISTRIBUTION</text>
-            <clipPath id="statusClip">
-              <rect x="28" y="152" width="${barW}" height="10" rx="3"/>
-            </clipPath>
-            <g clip-path="url(#statusClip)">
-              <rect x="28" y="152" width="${wComp}" height="10" fill="#22c55e"/>
-              <rect x="${28 + wComp}" y="152" width="${wWatch}" height="10" fill="#ffffff"/>
-              <rect x="${28 + wComp + wWatch}" y="152" width="${wPlan}" height="10" fill="#525252"/>
-              <rect x="${28 + wComp + wWatch + wPlan}" y="152" width="${wPause}" height="10" fill="#737373"/>
-              <rect x="${28 + wComp + wWatch + wPlan + wPause}" y="152" width="${wDrop}" height="10" fill="#262626"/>
-            </g>
+                <rect x="615" width="189" height="72" rx="5" fill="#0d0d0f" stroke="#222226"/>
+                <rect x="629" y="0" width="32" height="2" fill="#a1a1aa"/>
+                <text x="629" y="22" fill="#71717a" font-size="9.5" letter-spacing="1.5" class="mono">MEAN SCORE</text>
+                <text x="629" y="48" fill="#ffffff" font-size="24" font-weight="700" class="sans">${esc(meanDisplay)}</text>
+                <text x="629" y="63" fill="#a1a1aa" font-size="10" class="mono">rating average</text>
+              </g>
 
-            <g transform="translate(28, 180)" font-size="11" fill="#a3a3a3">
-              <rect y="-8" width="8" height="8" rx="1" fill="#22c55e"/>
-              <text x="14" y="0">Completed: <tspan fill="#ffffff">${completedCnt}</tspan></text>
+              <!-- Distribution Bar -->
+              <text x="28" y="154" fill="#71717a" font-size="9.5" letter-spacing="1.8" class="mono">CATALOG DISTRIBUTION</text>
+              <clipPath id="distClip">
+                <rect x="28" y="162" width="${barW}" height="8" rx="4"/>
+              </clipPath>
+              <g clip-path="url(#distClip)">
+                <rect x="28" y="162" width="${wComp}" height="8" fill="#ffffff"/>
+                <rect x="${28 + wComp}" y="162" width="${wWatch}" height="8" fill="#a1a1aa"/>
+                <rect x="${28 + wComp + wWatch}" y="162" width="${wPlan}" height="8" fill="#52525b"/>
+                <rect x="${28 + wComp + wWatch + wPlan}" y="162" width="${wPause}" height="8" fill="#3f3f46"/>
+                <rect x="${28 + wComp + wWatch + wPlan + wPause}" y="162" width="${wDrop}" height="8" fill="#1f1f23"/>
+              </g>
 
-              <rect x="155" y="-8" width="8" height="8" rx="1" fill="#ffffff"/>
-              <text x="169" y="0">Watching: <tspan fill="#ffffff">${watchingCnt}</tspan></text>
+              <g transform="translate(28, 188)" font-size="10.5" fill="#a1a1aa" class="mono">
+                <rect y="-8" width="8" height="8" rx="2" fill="#ffffff"/>
+                <text x="14" y="0">Completed <tspan fill="#ffffff" font-weight="600">${completedCnt}</tspan></text>
 
-              <rect x="305" y="-8" width="8" height="8" rx="1" fill="#525252"/>
-              <text x="319" y="0">Planning: <tspan fill="#ffffff">${planningCnt}</tspan></text>
+                <rect x="160" y="-8" width="8" height="8" rx="2" fill="#a1a1aa"/>
+                <text x="174" y="0">Watching <tspan fill="#ffffff" font-weight="600">${watchingCnt}</tspan></text>
 
-              <rect x="460" y="-8" width="8" height="8" rx="1" fill="#737373"/>
-              <text x="474" y="0">Paused: <tspan fill="#ffffff">${pausedCnt}</tspan></text>
+                <rect x="315" y="-8" width="8" height="8" rx="2" fill="#52525b"/>
+                <text x="329" y="0">Planning <tspan fill="#ffffff" font-weight="600">${planningCnt}</tspan></text>
 
-              <rect x="600" y="-8" width="8" height="8" rx="1" fill="#262626" stroke="#525252"/>
-              <text x="614" y="0">Dropped: <tspan fill="#ffffff">${droppedCnt}</tspan></text>
-            </g>
+                <rect x="470" y="-8" width="8" height="8" rx="2" fill="#3f3f46"/>
+                <text x="484" y="0">Paused <tspan fill="#ffffff" font-weight="600">${pausedCnt}</tspan></text>
 
-            <line x1="28" y1="200" x2="812" y2="200" stroke="#1f1f1f"/>
+                <rect x="610" y="-8" width="8" height="8" rx="2" fill="#1f1f23" stroke="#52525b"/>
+                <text x="624" y="0">Dropped <tspan fill="#ffffff" font-weight="600">${droppedCnt}</tspan></text>
+              </g>
 
-            <text x="28" y="226" fill="#a3a3a3" font-size="11">$ls -t ./recently_completed \vert{} head -5</text>${completedRows}
+              <line x1="28" y1="208" x2="832" y2="208" stroke="#1f1f23"/>
 
-            <line x1="424" y1="214" x2="424" y2="454" stroke="#1f1f1f"/>
+              <!-- Lower Split Grid -->
+              <text x="28" y="234" fill="#a1a1aa" font-size="10.5" letter-spacing="1.8" class="mono">01 // RECENTLY COMPLETED</text>
+              ${completedRows}
 
-            <text x="438" y="226" fill="#a3a3a3" font-size="11">$ps --currently-watching</text>${watchingRows}
+              <line x1="434" y1="222" x2="434" y2="466" stroke="#1f1f23"/>
 
-            <text x="438" y="396" fill="#a3a3a3" font-size="11">$cat ./top_genres.conf</text>${genrePills}
-          </svg>`;
+              <text x="448" y="234" fill="#a1a1aa" font-size="10.5" letter-spacing="1.8" class="mono">02 // CURRENTLY WATCHING</text>
+              ${watchingRows}
 
-            fs.mkdirSync(path.dirname("assets/anilist-terminal.svg"), { recursive: true });
-            fs.writeFileSync("assets/anilist-terminal.svg", svg, "utf8");
-            console.log("Generated assets/anilist-terminal.svg successfully.");
+              <text x="448" y="402" fill="#a1a1aa" font-size="10.5" letter-spacing="1.8" class="mono">03 // DOMINANT GENRES</text>
+              ${genrePills}
+            </svg>`;
+
+            fs.writeFileSync("assets/anilist-hud.svg", hudSvg, "utf8");
+            console.log("Generated assets/hero-banner.svg and assets/anilist-hud.svg");
           })().catch((err) => {
             console.error(err);
             process.exit(1);
           });
           EOF
 
-      - name: Commit Custom AniList Terminal SVG
+      - name: Commit Futuristic Monochrome SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/anilist-terminal.svg
-          git diff --staged --quiet || git commit -m "chore: update AniList terminal dashboard"
+          git add assets/hero-banner.svg assets/anilist-hud.svg
+          git diff --staged --quiet || git commit -m "chore: update monochrome HUD assets"
           git pull --rebase origin main
           git push
